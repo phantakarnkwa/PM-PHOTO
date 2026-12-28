@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ทำรูป PM ก่อน-หลัง</title>
+<meta name="claude:search" content="รวมรูปก่อนและหลังงาน PM เป็นภาพเดียว เลือกรูปสองรูป พิมพ์ข้อความกลางภาพ แล้วบันทึกเป็น JPG. Before and after photo maker for maintenance reports.">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e9edf0;--panel:#fff;--ink:#14212b;--line:#b9c4cc;--accent:#0b63a8;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#11191f;--panel:#1b262e;--ink:#e8eef2;--line:#3b4a55;--accent:#3d97dd;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#11191f;--panel:#1b262e;--ink:#e8eef2;--line:#3b4a55;--accent:#3d97dd;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Sarabun,Tahoma,sans-serif}
+main{max-width:920px;margin:auto;padding:16px;display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
+h1{width:100%;margin:0;font-size:1.4rem}
+.ctl{flex:1 1 280px;display:grid;gap:14px;background:var(--panel);padding:16px;border-radius:8px}
+.view{flex:1 1 320px;max-width:520px}
+canvas{max-width:100%;max-height:65vh;margin:auto;display:block;background:#fff;cursor:grab;touch-action:none}
+#out{display:block;max-width:100%;margin-top:8px}
+#out[hidden],#hint[hidden]{display:none}
+input[type=range]{min-height:32px}
+@media (max-width:640px){main{display:block;padding:12px}.ctl,.view{max-width:none;margin-top:12px}button{min-height:48px}}
+label{display:grid;gap:4px;font-weight:700}
+input,textarea,select,button{font:inherit;color:inherit;width:100%}
+textarea,select{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px}
+input[type=file]{font-weight:400}
+button{background:var(--accent);color:#fff;border:0;border-radius:6px;padding:11px;font-weight:700;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+p{margin:0;font-size:.9rem}
+main[hidden],#login[hidden]{display:none}
+#login{max-width:360px;margin:10vh auto;padding:20px;display:grid;gap:14px;background:var(--panel);border-radius:8px}
+#login input{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px;font-size:16px}
+#err{color:#d32f2f;font-weight:700}
+#who{width:100%;text-align:right;font-size:.9rem;font-weight:700;color:#000;overflow-wrap:anywhere}
+#name{text-decoration:underline;text-underline-offset:3px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #who{color:#fff}}
+:root[data-theme="dark"] #who{color:#fff}
+input[type=file]{border:2px dashed var(--accent);border-radius:8px;padding:8px}
+input[type=file]::file-selector-button{display:block;width:100%;min-height:56px;margin:0 0 6px;border:0;border-radius:6px;background:var(--accent);color:#fff;font:700 1.15rem Sarabun,Tahoma,sans-serif;cursor:pointer}
+.zoom{display:flex;align-items:center;gap:10px}
+.zoom input{flex:1;min-width:0}
+.zoom button{flex:0 0 48px;height:48px;padding:0;font-size:1.6rem;line-height:1;touch-action:manipulation}
+@media (max-width:640px){main:not([hidden]){display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:0}h1,#who{order:-2}.view{order:-1;flex:none}.ctl{flex:none}}
+#menu{width:52px;height:48px;padding:0;font-size:1.6rem;line-height:1}
+#drawer{position:fixed;z-index:21;top:0;bottom:0;left:0;width:min(320px,85vw);padding:calc(16px + env(safe-area-inset-top,0px)) 16px 16px;background:var(--panel);display:flex;flex-direction:column;gap:18px;overflow-y:auto;transform:translateX(-100%);visibility:hidden;transition:transform .2s,visibility .2s}
+#drawer.open{transform:none;visibility:visible}
+#shade{position:fixed;inset:0;z-index:20;background:#0008}
+#shade[hidden]{display:none}
+@media (max-width:640px){#menu{order:-3;align-self:flex-start}}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#s0,#s1{min-height:40px;padding:6px 4px;font-size:.85rem;font-weight:400;background:transparent;color:var(--ink);border:1px solid var(--line)}
+#reload{margin-top:auto;flex:0 0 auto;align-self:center;width:auto;min-height:40px;padding:6px 24px;font-size:.9rem;background:#b4470c;color:#fff}
+#ask{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:20px;background:#0009}
+#ask[hidden]{display:none}
+#ask>div{width:100%;max-width:340px;display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:20px;border-radius:10px;background:var(--panel)}
+#askText{grid-column:1/-1;font-size:1rem;font-weight:700;text-align:center}
+#no{background:transparent;color:var(--ink);border:1px solid var(--line)}
+#logout{width:auto;min-height:0;margin-left:8px;padding:2px 10px;font-size:.85rem;background:#c62828;color:#fff;vertical-align:baseline}
+</style>
+</head>
+<body>
+<div id="login">
+  <h1>เข้าสู่ระบบ</h1>
+  <label>User<input type="email" id="user" autocomplete="username" autocapitalize="none" autocorrect="off"></label>
+  <label>Password<input type="password" id="pass" autocomplete="current-password"></label>
+  <p id="err" role="alert"></p>
+  <button id="enter">เข้าสู่ระบบ</button>
+</div>
+<main hidden>
+<button type="button" id="menu" aria-label="เมนูอัปโหลดรูป" aria-expanded="false">☰</button>
+<div id="shade" hidden></div>
+<nav id="drawer" aria-label="อัปโหลดรูป">
+<button type="button" id="close">ปิดเมนู ✕</button>
+  <label>รูปก่อนทำ (ช่องบน)<input type="file" id="f0" accept="image/*"></label>
+  <label>รูปหลังทำ (ช่องล่าง)<input type="file" id="f1" accept="image/*"></label>
+<button type="button" id="reload">↻ Refresh</button>
+</nav>
+<div id="ask" role="alertdialog" aria-modal="true" aria-labelledby="askText" hidden><div>
+<p id="askText">⚠️ ต้องการ Refresh หรือไม่? รูปและข้อมูลที่ยังไม่ได้บันทึกจะหายทั้งหมด</p>
+<button type="button" id="yes">ยืนยัน</button>
+<button type="button" id="no">ยกเลิก</button>
+</div></div>
+<p id="who">ยินดีต้อนรับคุณ : <span id="name"></span> <button type="button" id="logout">Logout</button></p>
+<h1>ทำรูป PM ก่อน-หลัง</h1>
+<div class="ctl">
+  <div>ปรับขนาดรูป<span class="zoom"><button type="button" data-z="z0" data-d="-1" aria-label="ย่อรูปก่อนทำ">−</button><input type="range" id="z0" min="1" max="3" step="0.01" value="1" aria-label="ปรับขนาดรูปก่อนทำ"><button type="button" data-z="z0" data-d="1" aria-label="ขยายรูปก่อนทำ">+</button></span></div>
+  <div>ปรับขนาดรูป<span class="zoom"><button type="button" data-z="z1" data-d="-1" aria-label="ย่อรูปหลังทำ">−</button><input type="range" id="z1" min="1" max="3" step="0.01" value="1" aria-label="ปรับขนาดรูปหลังทำ"><button type="button" data-z="z1" data-d="1" aria-label="ขยายรูปหลังทำ">+</button></span></div>
+  <label>ชื่ออุปกรณ์<textarea id="text" rows="3" placeholder="เช่น Camera01 , AP-01 , ชื่อกล้องตาม NVR"></textarea></label>
+  <label>ขนาดตัวอักษร<input type="range" id="size" min="48" max="130" value="80"></label>
+  <label>สัดส่วนแต่ละรูป<select id="ratio">
+    <option value="0.75">แนวนอน 4:3</option><option value="0.5625">แนวนอน 16:9</option><option value="1">จัตุรัส 1:1</option><option value="1.3333">แนวตั้ง 3:4</option>
+  </select></label>
+  <button id="save" disabled>Export And Save</button>
+  <div class="pair"><button id="s0" disabled>บันทึกเฉพาะรูปก่อนทำ</button><button id="s1" disabled>บันทึกเฉพาะรูปหลังทำ</button></div>
+  <p id="msg" role="status">แตะช่องรูปเพื่อถ่ายรูป ลากเพื่อเลื่อน หรือใช้สองนิ้วซูมรูป</p>
+</div>
+<input type="file" id="cam0" accept="image/*" capture="environment" hidden><input type="file" id="cam1" accept="image/*" capture="environment" hidden>
+<div class="view"><canvas id="c" aria-label="ตัวอย่างรูป"></canvas>
+<p id="hint" hidden>บน iPhone: แตะรูปด้านล่างค้างไว้ แล้วเลือกบันทึกลงรูปภาพ</p>
+<img id="out" alt="รูป PM ที่สร้างแล้ว" hidden></div>
+</main>
+<script>
+const $=id=>document.getElementById(id), c=$('c'), g=c.getContext('2d'), W=1200, M=24, PW=W-M*2;
+const slots=[0,1].map(()=>({img:null,x:.5,y:.5}));
+let H=900, downloads=null, drag=null;
+const font=s=>`700 ${s}px Sarabun, Tahoma, sans-serif`;
+
+// ตัดบรรทัดภาษาไทยตามคำ
+function wrap(text,max){
+  const seg=window.Intl&&Intl.Segmenter?new Intl.Segmenter('th',{granularity:'word'}):null;
+  const out=[];
+  for(const para of text.split('\n')){
+    let line='';
+    const words=seg?[...seg.segment(para)].map(s=>s.segment):Array.from(para);
+    for(const w of words){
+      for(const part of (g.measureText(w).width>max?Array.from(w):[w])){
+        if(line&&g.measureText(line+part).width>max){out.push(line);line=part.trimStart()}
+        else line+=part;
+      }
+    }
+    out.push(line);
+  }
+  return out;
+}
+// กล่องข้อความ: (ax, ay) คือจุดอ้างอิง, px/py คือสัดส่วนการจัดวาง
+function box(lines,size,ax,ay,px,py,bg,fg){
+  g.font=font(size);
+  const lh=size*1.45, pad=size*.45;
+  const w=Math.max(...lines.map(l=>g.measureText(l).width))+pad*2, h=lines.length*lh+pad;
+  const x=ax-w*px, y=ay-h*py;
+  g.fillStyle=bg; g.fillRect(x,y,w,h);
+  g.strokeStyle=fg; g.lineWidth=3; g.strokeRect(x+5,y+5,w-10,h-10);
+  g.fillStyle=fg; g.textAlign='center'; g.textBaseline='middle';
+  lines.forEach((l,i)=>g.fillText(l,x+w/2,y+pad/2+lh*(i+.5)));
+}
+function draw(){
+  H=Math.round(PW*$('ratio').value);
+  c.width=W; c.height=H*2+M*3;
+  g.fillStyle='#fff'; g.fillRect(0,0,W,c.height);
+  $('out').hidden=$('hint').hidden=true;
+  slots.forEach((s,i)=>{
+    const top=M+(H+M)*i;
+    g.fillStyle=i?'#7d8991':'#8a959d'; g.fillRect(M,top,PW,H);
+    if(s.img){
+      const k=Math.max(PW/s.img.width,H/s.img.height)*$('z'+i).value;
+      const w=s.img.width*k, h=s.img.height*k;
+      g.save(); g.beginPath(); g.rect(M,top,PW,H); g.clip();
+      g.drawImage(s.img,M+(PW-w)*s.x,top+(H-h)*s.y,w,h); g.restore();
+    } else {
+      g.fillStyle='#fff'; g.font=font(56); g.textAlign='center'; g.textBaseline='middle';
+      g.fillText('📷 แตะเพื่อถ่ายรูป'+(i?'หลังทำ':'ก่อนทำ'),W/2,top+H/2);
+    }
+  });
+  box(['ก่อน'],60,M+20,M+20,0,0,'#fff','#000');
+  box(['หลัง'],60,M+20,c.height-M-20,0,1,'#fff','#000');
+  const t=$('text').value.trim();
+  if(t){const size=+$('size').value; g.font=font(size); box(wrap(t,W-160),size,W/2,H+M*1.5,.5,.5,'#000','#fff')}
+  $('save').disabled=!(slots[0].img&&slots[1].img);
+  [0,1].forEach(i=>$('s'+i).disabled=!slots[i].img);
+}
+['f0','f1','cam0','cam1'].forEach(id=>$(id).onchange=e=>{
+  const i=+id.slice(-1), file=e.target.files[0]; if(!file)return;
+  if(id.startsWith('cam'))e.target.value='';
+  const img=new Image(), url=URL.createObjectURL(file);
+  img.onload=()=>{Object.assign(slots[i],{img,file,x:.5,y:.5});$('z'+i).value=1;URL.revokeObjectURL(url);draw()};
+  img.onerror=()=>{$('msg').textContent='เปิดรูปนี้ไม่ได้ ลองใช้ไฟล์ JPG หรือ PNG'};
+  img.src=url;
+});
+['z0','z1','text','size','ratio'].forEach(id=>$(id).oninput=draw);
+document.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{
+  const z=$(b.dataset.z);
+  z.value=+z.value+0.1*b.dataset.d; draw();
+});
+
+let start=null, moved=false;
+const slotAt=e=>{const r=c.getBoundingClientRect();return e.clientY-r.top<r.height/2?0:1};
+c.onclick=e=>{if(!moved)$('cam'+slotAt(e)).click()};
+const pts=new Map();
+let pinch=null;
+const spread=()=>{const [p,q]=[...pts.values()];return Math.hypot(p[0]-q[0],p[1]-q[1])};
+c.onpointerdown=e=>{
+  pts.set(e.pointerId,[e.clientX,e.clientY]); c.setPointerCapture(e.pointerId);
+  const i=slotAt(e);
+  if(pts.size===1){
+    start=[e.clientX,e.clientY]; moved=false;
+    if(slots[i].img)drag={i,x:e.clientX,y:e.clientY};
+  }else{
+    moved=true; drag=null;
+    if(pts.size===2&&slots[i].img)pinch={i,d:spread()||1,z:+$('z'+i).value};
+  }
+};
+c.onpointermove=e=>{
+  if(!pts.has(e.pointerId))return;
+  pts.set(e.pointerId,[e.clientX,e.clientY]);
+  if(pinch){$('z'+pinch.i).value=pinch.z*spread()/pinch.d; draw(); return}
+  if(start&&Math.hypot(e.clientX-start[0],e.clientY-start[1])>8)moved=true;
+  if(!drag)return;
+  const s=slots[drag.i], scale=W/c.getBoundingClientRect().width;
+  const k=Math.max(PW/s.img.width,H/s.img.height)*$('z'+drag.i).value;
+  const move=(v,d,free)=>free<-1?Math.min(1,Math.max(0,v+d*scale/free)):v;
+  s.x=move(s.x,e.clientX-drag.x,PW-s.img.width*k);
+  s.y=move(s.y,e.clientY-drag.y,H-s.img.height*k);
+  drag.x=e.clientX; drag.y=e.clientY; draw();
+};
+c.onpointerup=c.onpointercancel=e=>{pts.delete(e.pointerId); drag=null; if(pts.size<2)pinch=null};
+c.addEventListener('gesturestart',e=>e.preventDefault());
+const showMenu=open=>{$('drawer').classList.toggle('open',open); $('shade').hidden=!open; $('menu').setAttribute('aria-expanded',open)};
+let pending=null;
+const ask=(text,fn)=>{pending=fn; $('askText').textContent=text; $('ask').hidden=false; $('no').focus()};
+$('yes').onclick=()=>{$('ask').hidden=true; pending()};
+$('reload').onclick=()=>ask('⚠️ ต้องการ Refresh หรือไม่? รูปและข้อมูลที่ยังไม่ได้บันทึกจะหายทั้งหมด',resetWork);
+$('logout').onclick=()=>ask('⚠️ ต้องการ Logout หรือไม่? รูปและข้อมูลที่ยังไม่ได้บันทึกจะหายทั้งหมด',logout);
+const logout=()=>{
+  resetWork();
+  $('user').value=$('pass').value=$('err').textContent=$('name').textContent='';
+  document.querySelector('main').hidden=true; $('login').hidden=false;
+};
+$('no').onclick=()=>$('ask').hidden=true;
+const resetWork=()=>{
+  slots.forEach(s=>Object.assign(s,{img:null,file:null,x:.5,y:.5}));
+  ['f0','f1','cam0','cam1','text'].forEach(id=>$(id).value='');
+  $('z0').value=$('z1').value=1; $('size').value=80; $('ratio').value='0.75';
+  pts.clear(); pinch=null; drag=null; start=null; moved=false;
+  $('out').removeAttribute('src');
+  $('msg').textContent='แตะช่องรูปเพื่อถ่ายรูป ลากเพื่อเลื่อน หรือใช้สองนิ้วซูมรูป';
+  showMenu(false); draw(); scrollTo(0,0);
+};
+$('menu').onclick=()=>showMenu(true);
+$('close').onclick=$('shade').onclick=()=>showMenu(false);
+['f0','f1'].forEach(id=>$(id).addEventListener('change',()=>showMenu(false)));
+
+const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
+async function saveOne(file){
+  if(ios&&navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file]});return}
+    catch(e){if(e.name==='AbortError')return}
+  }
+  try{await downloads.save({filename:file.name,data:file});$('msg').textContent='บันทึกรูปแล้ว'}
+  catch(e){$('msg').textContent='ยังไม่ได้บันทึกรูป ลองกดอีกครั้ง'}
+}
+[0,1].forEach(i=>$('s'+i).onclick=()=>{
+  const f=slots[i].file, ext=(f.type.split('/')[1]||'jpg').replace('jpeg','jpg');
+  saveOne(new File([f],(i?'PM_after_':'PM_before_')+Date.now()+'.'+ext,{type:f.type}));
+});
+$('save').onclick=()=>{
+  const url=c.toDataURL('image/jpeg',.92);
+  $('out').src=url; $('out').hidden=$('hint').hidden=false;
+  const bytes=Uint8Array.from(atob(url.split(',')[1]),ch=>ch.charCodeAt(0));
+  saveOne(new File([bytes],'PM_'+Date.now()+'.jpg',{type:'image/jpeg'}));
+};
+
+const USERS={
+  '2fbb587ed5bd5daad6feab696f569023243ffb882841ce0678817d09bdf4e147':'Super Admin',
+  'eab7163070a2971ff71471eda4273f2cf8f7860f898d82666156b602c7d0ba34':'User'
+};
+async function login(){
+  $('enter').disabled=true; $('err').textContent='';
+  try{
+    const enc=new TextEncoder();
+    const raw=await crypto.subtle.importKey('raw',enc.encode($('user').value.trim().toLowerCase()+':'+$('pass').value),'PBKDF2',false,['deriveBits']);
+    const bits=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:enc.encode('pm-photo-v1'),iterations:600000},raw,256);
+    const hex=[...new Uint8Array(bits)].map(b=>b.toString(16).padStart(2,'0')).join('');
+    $('pass').value='';
+    if(USERS[hex]){$('name').textContent=USERS[hex];$('login').hidden=true;document.querySelector('main').hidden=false}
+    else $('err').textContent='ข้อมูล User หรือ Password ไม่ถูกต้อง';
+  }catch(e){$('err').textContent='เบราว์เซอร์นี้ตรวจสอบรหัสไม่ได้ เปิดผ่านลิงก์ https'}
+  $('enter').disabled=false;
+}
+$('enter').onclick=login;
+['user','pass'].forEach(id=>$(id).onkeydown=e=>{if(e.key==='Enter')login()});
+
+draw();
+document.fonts.load(font(60),'ก่อนหลัง').then(draw,draw);
+(async()=>{
+  downloads=window.claude?await window.claude.use('downloads'):{save:async({filename,data})=>{
+    const a=document.createElement('a'); a.href=URL.createObjectURL(data); a.download=filename; a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  }};
+  draw();
+})();
+</script>
+</body>
+</html>
